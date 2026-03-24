@@ -1,0 +1,13 @@
+optimizer_model: claude-sonnet-4-20250514
+target_model: claude-sonnet-4-20250514
+max_iterations: 20
+
+score_weights:
+  schema_valid: 0.2
+  key_match: 0.4
+  contains_check: 0.4
+
+# API-Keys via Environment-Variablen:
+# ANTHROPIC_API_KEY  — für Claude-Modelle
+# OPENAI_API_KEY     — für GPT-Modelle
+# GOOGLE_API_KEY     — für Gemini-Modelle

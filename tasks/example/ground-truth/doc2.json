@@ -1,0 +1,45 @@
+{
+  "decisions": [
+    {
+      "title": "Service Architecture for Order Platform",
+      "title_must_contain": ["service architecture", "order platform"],
+      "context": "Rebuilding e-commerce order platform grown from Django monolith to 180,000 lines. Deployment takes 45 minutes, bug in recommendation engine brought down checkout. Four business domains with different change velocities — catalog ships 3x/week, payment deploys bi-weekly. 6 backend developers on AWS with EKS already available.",
+      "required_terms": ["180,000", "45 minutes", "Django", "catalog", "payment", "EKS", "four microservices", "Catalog Service", "Order Service", "Payment Service", "Shipping Service", "EventBridge", "database-per-service"],
+      "choice": "Decompose into four microservices per business domain: Catalog Service, Order Service, Payment Service, Shipping Service. Asynchronous events via Amazon EventBridge, synchronous REST only for immediate consistency. Database-per-service pattern.",
+      "consequences": [
+        {
+          "type": "positive",
+          "description": "Independent deployment unblocks team velocity. Catalog team can ship without waiting for payment compliance cycles. Failure isolation prevents cascade failures.",
+          "required_terms": ["independent deployment", "velocity", "failure isolation"]
+        },
+        {
+          "type": "negative",
+          "description": "Distributed transactions require saga patterns. Cross-service debugging needs distributed tracing with Jaeger. Team must learn event-driven architecture patterns.",
+          "required_terms": ["saga", "Jaeger", "distributed tracing", "event-driven"]
+        },
+        {
+          "type": "negative",
+          "description": "End-to-end tests across services are slower and more brittle. Mitigated with contract testing using Pact.",
+          "required_terms": ["end-to-end tests", "contract testing", "Pact"]
+        },
+        {
+          "type": "negative",
+          "description": "Operational overhead increases from one deployment to four. AWS costs estimated to increase by 30% due to redundant infrastructure.",
+          "required_terms": ["30%", "redundant infrastructure"]
+        }
+      ],
+      "alternatives": [
+        {
+          "name": "Modular Monolith",
+          "reason_rejected": "Cheaper short-term and avoids distributed complexity, but still shares a deployment unit. Catalog team would continue waiting for payment releases. Deployment coupling is the root cause of velocity problems.",
+          "required_terms": ["modular monolith", "deployment coupling", "velocity"]
+        },
+        {
+          "name": "More granular decomposition (8-10 services)",
+          "reason_rejected": "With 6 developers, cannot afford operational overhead. Each additional service adds monitoring, deployment pipelines, and on-call complexity.",
+          "required_terms": ["6 developers", "operational overhead", "monitoring"]
+        }
+      ]
+    }
+  ]
+}

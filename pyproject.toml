@@ -1,0 +1,16 @@
+[project]
+name = "prompt-evolver"
+version = "0.1.0"
+description = "Ralph Loop Prompt Optimizer — iterative system prompt optimization via Git"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=0.40.0",
+    "openai>=1.50.0",
+    "google-generativeai>=0.8.0",
+    "jsonschema>=4.20.0",
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"

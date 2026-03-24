@@ -1,0 +1,50 @@
+{
+  "decisions": [
+    {
+      "title": "Rendering Strategy for Customer Portal",
+      "title_must_contain": ["rendering", "customer portal"],
+      "context": "Building B2B customer portal for subscription management, invoices, and reports. Approximately 2,000 concurrent users. SEO is a hard requirement for help center and pricing pages. Performance budgets: FCP under 1.5 seconds, TTI under 3 seconds. B2B clients in regions with slower connections require minimal JavaScript payload. 4 developers experienced with React, backend uses GraphQL API.",
+      "required_terms": ["B2B", "2,000", "SEO", "FCP", "1.5 seconds", "TTI", "3 seconds", "React", "GraphQL", "Next.js", "Server-Side Rendering", "SSG", "Incremental Static Regeneration", "ISR"],
+      "choice": "Next.js with Server-Side Rendering (SSR). Static pages use SSG with Incremental Static Regeneration (ISR). Dynamic pages (dashboard, invoice viewer, subscription management) use SSR for fresh data on every request.",
+      "consequences": [
+        {
+          "type": "positive",
+          "description": "SEO out of the box. SSG pages load near-instantly from CDN. React ecosystem knowledge transfers directly.",
+          "required_terms": ["SEO", "SSG", "CDN", "React"]
+        },
+        {
+          "type": "negative",
+          "description": "SSR requires Node.js server, adding infrastructure complexity. Server load scales with traffic. Need Redis-based page caching for stable response times.",
+          "required_terms": ["Node.js", "infrastructure", "Redis", "caching"]
+        },
+        {
+          "type": "negative",
+          "description": "Page transitions slower than SPA due to server reloads. Mitigated with Next.js prefetching and client-side navigation.",
+          "required_terms": ["page transitions", "prefetching", "client-side navigation"]
+        },
+        {
+          "type": "neutral",
+          "description": "Team needs 1-2 weeks ramp-up on Next.js patterns: getServerSideProps, API routes, middleware.",
+          "required_terms": ["1-2 weeks", "getServerSideProps", "API routes", "middleware"]
+        }
+      ],
+      "alternatives": [
+        {
+          "name": "Single-Page Application (SPA)",
+          "reason_rejected": "Cannot meet SEO requirements without pre-rendering infrastructure. Large JavaScript bundle conflicts with performance budgets. Typical React SPA FCP is 2.5-3.5 seconds, above the 1.5-second target.",
+          "required_terms": ["SPA", "SEO", "JavaScript bundle", "2.5-3.5 seconds", "1.5-second"]
+        },
+        {
+          "name": "Astro",
+          "reason_rejected": "Excels at content-heavy sites but portal has significant interactive components. Partial hydration model adds architectural complexity. Younger ecosystem with fewer B2B portal references.",
+          "required_terms": ["Astro", "islands", "partial hydration", "interactive"]
+        },
+        {
+          "name": "Remix",
+          "reason_rejected": "No team experience with loader/action patterns. Migration cost estimated at 3 weeks versus 1 week for Next.js.",
+          "required_terms": ["Remix", "loader", "3 weeks", "1 week"]
+        }
+      ]
+    }
+  ]
+}

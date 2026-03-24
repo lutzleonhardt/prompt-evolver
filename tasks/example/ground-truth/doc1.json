@@ -1,0 +1,40 @@
+{
+  "decisions": [
+    {
+      "title": "Database Selection for User Service",
+      "title_must_contain": ["database", "user service"],
+      "context": "User management service needs persistent data store for 50,000 active users scaling to 500,000. Data model is relational with profiles, roles, team memberships, and audit logs. Requires JOIN operations for team hierarchies and role-based access control. DevOps team already manages PostgreSQL clusters. Key criteria: query flexibility, ACID compliance, operational maturity, team expertise.",
+      "required_terms": ["50,000", "500,000", "relational", "ACID", "JOIN", "role-based access control", "PostgreSQL 16", "JSONB", "row-level security", "multi-tenant"],
+      "choice": "PostgreSQL 16 as the primary database. Relational model maps to entity structure. JSONB support provides flexibility for user preferences and metadata. Row-level security (RLS) for multi-tenant requirements.",
+      "consequences": [
+        {
+          "type": "positive",
+          "description": "Strong ACID guarantees and mature tooling (pgAdmin, pg_dump, Flyway). Leverage existing DevOps monitoring and backup infrastructure.",
+          "required_terms": ["ACID", "pgAdmin", "Flyway"]
+        },
+        {
+          "type": "negative",
+          "description": "Requires more upfront schema design. Zero-downtime migration strategies needed. Horizontal scaling requires PgBouncer or Citus.",
+          "required_terms": ["schema design", "zero-downtime", "PgBouncer", "Citus"]
+        },
+        {
+          "type": "negative",
+          "description": "Dependency on SQL expertise. Junior developers need training on CTEs and window functions.",
+          "required_terms": ["SQL", "CTEs", "window functions"]
+        }
+      ],
+      "alternatives": [
+        {
+          "name": "MongoDB",
+          "reason_rejected": "Data is inherently relational. Team hierarchies and role inheritance required complex aggregation pipelines. Eventual consistency in replica sets conflicted with requirement for immediate consistency on permission changes.",
+          "required_terms": ["MongoDB", "aggregation pipelines", "eventual consistency", "permission"]
+        },
+        {
+          "name": "DynamoDB",
+          "reason_rejected": "Limited query flexibility. Access patterns are varied and unpredictable, making key-value store impractical without multiple secondary indexes.",
+          "required_terms": ["DynamoDB", "query flexibility", "secondary indexes"]
+        }
+      ]
+    }
+  ]
+}
